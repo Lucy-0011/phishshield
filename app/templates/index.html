@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}PhishGuard | Phishing Email Analyzer Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- Hero Landing Banner -->
+    <section class="relative rounded-3xl overflow-hidden border border-slate-800 bg-gradient-to-b from-[#111a2e] to-[#0a0e17] p-8 sm:p-12 shadow-2xl">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold uppercase tracking-wider">
+                <i class="fa-solid fa-bolt text-xs"></i> Real-Time Heuristic Email Inspection
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                Analyze Emails for <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent">Phishing & Cyber Threats</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                Scan suspicious emails in seconds. PhishGuard inspects header integrity, spoofed sender domains, social-engineering urgency triggers, obfuscated URLs, and high-risk attachment extensions.
+            </p>
+
+            <!-- Quick Metric Highlights -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
+                <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <div class="text-cyan-400 text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-user-secret"></i> Sender Spoofing</div>
+                    <div class="text-slate-400 text-[11px] mt-0.5">Detects brand & display name fraud</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <div class="text-emerald-400 text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-link"></i> URL Inspection</div>
+                    <div class="text-slate-400 text-[11px] mt-0.5">Flags IP links & high-risk TLDs</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <div class="text-amber-400 text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> Urgency Triggers</div>
+                    <div class="text-slate-400 text-[11px] mt-0.5">Lexical fear & panic scoring</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <div class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-paperclip"></i> Attachment Risks</div>
+                    <div class="text-slate-400 text-[11px] mt-0.5">Executables, macros & double ext</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Analyzer Dashboard Section -->
+    <section id="analyzer-section" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- Left Column: Input Form (7 cols) -->
+        <div class="lg:col-span-7 bg-[#101726] border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+            <!-- Header & Mode Tabs -->
+            <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4 bg-slate-900/50">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-envelope-open-text text-cyan-400 text-lg"></i>
+                    <h2 class="font-bold text-white text-base">Email Input Console</h2>
+                </div>
+
+                <!-- Input Type Tabs -->
+                <div class="inline-flex p-1 bg-slate-950/80 rounded-xl border border-slate-800 text-xs font-medium">
+                    <button id="tab-form" onclick="switchTab('form')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-semibold transition-all">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i> Form Fields
+                    </button>
+                    <button id="tab-raw" onclick="switchTab('raw')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all">
+                        <i class="fa-solid fa-code mr-1"></i> Raw / RFC 822
+                    </button>
+                    <button id="tab-file" onclick="switchTab('file')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all">
+                        <i class="fa-solid fa-upload mr-1"></i> Upload File
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Load Samples Toolbar -->
+            <div class="px-5 py-3 bg-slate-950/40 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-vial text-cyan-400"></i> Load Test Sample:
+                </span>
+                <div class="flex flex-wrap gap-1.5" id="sample-buttons">
+                    {% for sample in samples %}
+                    <button type="button" onclick="loadSample('{{ sample.id }}')" class="px-2.5 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 hover:text-cyan-300 transition-colors text-[11px]">
+                        {{ sample.name }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Mode 1: Form Fields View -->
+                <form id="email-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">
+                                Sender ("From" Header)
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
+                                    <i class="fa-solid fa-user"></i>
+                                </span>
+                                <input type="text" id="input-sender" placeholder='e.g., PayPal Security <alert@paypal-update.xyz>'
+                                    class="w-full pl-9 pr-3 py-2 text-xs bg-slate-900 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent font-mono">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">
+                                Reply-To Header <span class="text-slate-500 font-normal">(Optional)</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
+                                    <i class="fa-solid fa-reply"></i>
+                                </span>
+                                <input type="text" id="input-reply-to" placeholder="e.g., reply@malicious-redirect.com"
+                                    class="w-full pl-9 pr-3 py-2 text-xs bg-slate-900 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent font-mono">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">
+                            Email Subject Line
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
+                                <i class="fa-solid fa-heading"></i>
+                            </span>
+                            <input type="text" id="input-subject" placeholder="e.g., Urgent: Account Suspended within 24 Hours!"
+                                class="w-full pl-9 pr-3 py-2 text-xs bg-slate-900 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">
+                            Email Body Content <span class="text-rose-400">*</span>
+                        </label>
+                        <textarea id="input-body" rows="7" required placeholder="Paste the full email text, message content, or HTML here..."
+                            class="w-full p-3 text-xs bg-slate-900 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent font-mono leading-relaxed"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">
+                            Attachment Filenames <span class="text-slate-500 font-normal">(Comma-separated, optional)</span>
+                        </label>
+                        <input type="text" id="input-attachments" placeholder="e.g., invoice.pdf.exe, report.xlsm"
+                            class="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent font-mono">
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-between">
+                        <button type="button" onclick="clearForm()" class="text-xs text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1.5 px-3 py-2">
+                            <i class="fa-solid fa-rotate-left"></i> Clear All
+                        </button>
+                        <button type="submit" id="btn-submit-form" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-600 hover:to-emerald-600 text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-cyan-500/20 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-shield-virus"></i> Scan Email Now
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Mode 2: Raw Email Text View -->
+                <div id="raw-view" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">
+                            Paste Raw Email / RFC 822 (Headers + Body)
+                        </label>
+                        <textarea id="input-raw-text" rows="12" placeholder="From: security@paypal-alert.xyz
+To: victim@example.com
+Subject: Account Verification Required
+Date: Wed, 15 Oct 2026 10:00:00 +0000
+
+Dear user, your account has been locked. Verify immediately at http://194.26.29.112..."
+                            class="w-full p-3 text-xs bg-slate-900 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent font-mono leading-relaxed"></textarea>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="handleRawSubmit()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold text-xs shadow-lg transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-shield-virus"></i> Analyze Raw Email
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mode 3: File Upload View -->
+                <div id="file-view" class="hidden space-y-4">
+                    <div class="border-2 border-dashed border-slate-700 hover:border-cyan-500/80 rounded-2xl p-8 text-center transition-colors bg-slate-900/40">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-cyan-400 mb-3"></i>
+                        <h4 class="text-sm font-semibold text-white mb-1">Upload an Email File (.eml or .txt)</h4>
+                        <p class="text-xs text-slate-400 mb-4">Select an exported email file for parsing and threat analysis.</p>
+                        <input type="file" id="email-file-input" accept=".eml,.txt,.msg" class="block w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-cyan-500/10 file:text-cyan-400 hover:file:bg-cyan-500/20 cursor-pointer">
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="handleFileUpload()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold text-xs shadow-lg transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-file-shield"></i> Analyze Uploaded File
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Right Column: Live Analysis Report (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+
+            <!-- Default Placeholder / Empty State -->
+            <div id="report-empty-state" class="bg-[#101726] border border-slate-800 rounded-2xl p-8 text-center shadow-xl space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400 text-2xl">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <h3 class="text-base font-bold text-white">Threat Assessment Ready</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Enter email attributes on the left or select a sample email to inspect threat indicators, spoofing alerts, and automated recommendations.
+                </p>
+                <div class="pt-2">
+                    <button type="button" onclick="loadSample('bank_phish')" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 underline underline-offset-4">
+                        Try Sample: Chase Phish Scam &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Spinner State -->
+            <div id="report-loading-state" class="hidden bg-[#101726] border border-slate-800 rounded-2xl p-12 text-center shadow-xl space-y-4">
+                <div class="animate-spin text-cyan-400 text-4xl mx-auto w-10 h-10 flex items-center justify-center">
+                    <i class="fa-solid fa-circle-notch"></i>
+                </div>
+                <h3 class="text-sm font-semibold text-white">Scanning Email Payload...</h3>
+                <p class="text-xs text-slate-400">Evaluating sender domains, parsing URLs, and scoring indicators.</p>
+            </div>
+
+            <!-- Active Results Card (Hidden by default until scanned) -->
+            <div id="report-results-card" class="hidden space-y-5">
+
+                <!-- Risk Score Card -->
+                <div id="verdict-banner" class="rounded-2xl p-6 border shadow-2xl transition-all">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span id="verdict-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase inline-block mb-1.5">
+                                HIGH PHISHING RISK
+                            </span>
+                            <h3 class="text-lg font-extrabold text-white" id="verdict-title">Threat Verdict</h3>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-extrabold font-mono" id="score-number">85</div>
+                            <div class="text-[10px] text-slate-400 uppercase tracking-widest font-mono">Risk Score / 100</div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-900/80 rounded-full h-2.5 mt-4 overflow-hidden border border-slate-700/50">
+                        <div id="score-bar" class="h-2.5 rounded-full transition-all duration-700" style="width: 85%;"></div>
+                    </div>
+
+                    <!-- Executive Summary Text -->
+                    <p id="verdict-summary" class="mt-4 text-xs leading-relaxed text-slate-200">
+                        Executive summary text goes here.
+                    </p>
+                </div>
+
+                <!-- Threat Indicators List -->
+                <div class="bg-[#101726] border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+                            Key Threat Indicators (<span id="indicator-count">0</span>)
+                        </h4>
+                    </div>
+
+                    <div id="indicators-container" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Extracted URLs & Domains -->
+                <div class="bg-[#101726] border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-link text-cyan-400"></i>
+                            Extracted URLs & Destinations (<span id="url-count">0</span>)
+                        </h4>
+                    </div>
+
+                    <div id="urls-container" class="space-y-2 max-h-48 overflow-y-auto text-xs pr-1">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Actionable Security Recommendations -->
+                <div class="bg-[#101726] border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                    <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2 border-b border-slate-800 pb-3">
+                        <i class="fa-solid fa-list-check text-emerald-400"></i>
+                        Actionable Recommendations
+                    </h4>
+                    <ul id="recommendations-container" class="space-y-1.5 text-xs text-slate-300">
+                        <!-- Populated dynamically -->
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+</div>
+{% endblock %}
